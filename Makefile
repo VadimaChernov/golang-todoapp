@@ -31,9 +31,11 @@ migrate-down:
 	$(MAKE) migrate-action action=down
 
 env-cleanup:
+	
 	@read -p "Удалить данные PostgreSQL? [y/N] " ans; \
 	if [ "$$ans" = "y" ]; then \
-		rm -rf out/pgdata; \
+		docker compose stop  todoapp-postgres port-forwarder && \
+		rm -rf out/pgdata && \
 		echo "Данные удалены"; \
 	else \
 		echo "Отменено"; \
@@ -49,6 +51,8 @@ migrate-action:
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
 		"$(action)"
 
-
-
-	
+todoapp-run:
+	@export LOGGER_FOLDER=$${PROJECT_ROOT}/out/logs && \
+	export POSTGRES_HOST=localhost && \
+	go mod tidy && \
+	go run cmd/todoapp/main.go
