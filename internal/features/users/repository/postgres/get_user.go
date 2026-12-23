@@ -35,9 +35,9 @@ func (r *UsersRepository) GetUser(
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
-				"user with id=1%d` : %w",
+				"user with id=1`%d` : %w",
 				id,
-			    core_errors.ErrNotFound,
+				core_errors.ErrNotFound,
 			)
 		}
 		return domain.User{}, fmt.Errorf("scan error: %w", err)
