@@ -1,0 +1,69 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
+	core_logger "github.com/VadimaChernov/golang-todoapp/internal/core/logger"
+	core_posgres_pool "github.com/VadimaChernov/golang-todoapp/internal/core/repository/pool"
+	core_http_middlewear "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/middleware"
+	core_http_server "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/server"
+	users_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/users/repository/postgres"
+	users_service "github.com/VadimaChernov/golang-todoapp/internal/features/users/service"
+	users_transport_http "github.com/VadimaChernov/golang-todoapp/internal/features/users/transport/http"
+	"go.uber.org/zap"
+)
+
+func main() {
+	ctx, cancel := signal.NotifyContext(
+		context.Background(),
+		syscall.SIGINT, syscall.SIGTERM,
+	)
+
+	defer cancel()
+
+	logger, err := core_logger.NewLogger(core_logger.NewConfigMust())
+	if err != nil {
+		fmt.Println("failef to init application logger", err)
+		os.Exit(1)
+	}
+	defer logger.Close()
+
+	logger.Debug("initiazling postgres connection pool")
+
+	pool, err := core_posgres_pool.NewConnectionPool(
+		ctx,
+		core_posgres_pool.NewConfigMust(),
+	)
+	if err != nil {
+		log.Fatal("failed to init postgres conection pool", zap.Error(err))
+	}
+	defer pool.Close()
+
+	logger.Debug("initializing feature", zap.String("feature", "users"))
+
+	usersRepository := users_postgres_repository.NewUsersRepository(pool)
+	userdService := users_service.NewUsersService(usersRepository)
+	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(userdService)
+	logger.Debug(" initializing HTTP server")
+		httpServer := core_http_server.NewHTTPServer(
+		core_http_server.ConfigMust(),
+		logger,
+		core_http_middlewear.RequestID(),
+		core_http_middlewear.Logger(logger),
+		core_http_middlewear.Panic(),
+		core_http_middlewear.Trace(),
+	)
+	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
+	apiVersionRouter.RegisterRouter(usersTransportHTTP.Routes()...)
+	httpServer.RegisterAPIRouter(apiVersionRouter)
+
+
+	if err := httpServer.Run(ctx); err != nil {
+		logger.Error("HTTP server run error", zap.Error(err))
+	}
+}
