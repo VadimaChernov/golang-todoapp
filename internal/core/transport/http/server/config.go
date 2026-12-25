@@ -9,7 +9,7 @@ import (
 
 type Config struct {
 	Addr          string        `envconfig:"ADDR" require:"true"`
-	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN" require:"true"`
+	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN" default:"30s"`
 }
 
 func NewConfig() (Config, error) {
