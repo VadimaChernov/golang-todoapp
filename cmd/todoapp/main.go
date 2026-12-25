@@ -9,7 +9,7 @@ import (
 	"syscall"
 
 	core_logger "github.com/VadimaChernov/golang-todoapp/internal/core/logger"
-	core_posgres_pool "github.com/VadimaChernov/golang-todoapp/internal/core/repository/pool"
+	core_pgx_pool "github.com/VadimaChernov/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	core_http_middlewear "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/server"
 	users_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/users/repository/postgres"
@@ -34,10 +34,9 @@ func main() {
 	defer logger.Close()
 
 	logger.Debug("initiazling postgres connection pool")
-
-	pool, err := core_posgres_pool.NewConnectionPool(
+	pool, err := core_pgx_pool.NewPool(
 		ctx,
-		core_posgres_pool.NewConfigMust(),
+		core_pgx_pool.NewConfigMust(),
 	)
 	if err != nil {
 		log.Fatal("failed to init postgres conection pool", zap.Error(err))
@@ -50,18 +49,17 @@ func main() {
 	userdService := users_service.NewUsersService(usersRepository)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(userdService)
 	logger.Debug(" initializing HTTP server")
-		httpServer := core_http_server.NewHTTPServer(
+	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.ConfigMust(),
 		logger,
 		core_http_middlewear.RequestID(),
 		core_http_middlewear.Logger(logger),
-		core_http_middlewear.Panic(),
 		core_http_middlewear.Trace(),
+		core_http_middlewear.Panic(),
 	)
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouter.RegisterRouter(usersTransportHTTP.Routes()...)
 	httpServer.RegisterAPIRouter(apiVersionRouter)
-
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))

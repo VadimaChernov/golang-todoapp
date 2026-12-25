@@ -1,7 +1,6 @@
 package core_http_middlewear
 
 import (
-	"context"
 	"net/http"
 	"time"
 
@@ -39,31 +38,13 @@ func Logger(log *core_logger.Logger) MiddleWear {
 				zap.String("request_ID", requesrID),
 				zap.String("url", r.URL.String()),
 			)
-			ctx := context.WithValue(r.Context(), "log", l)
+			ctx := core_logger.ToContext(r.Context(), l)
 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
 
-func Panic() MiddleWear {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ctx := r.Context()
-			log := core_logger.FromContext(ctx)
-			responseHandler := core_http_response.NewHTTPResponseHandler(log, w)
-			defer func() {
-				if p := recover(); p != nil {
-					responseHandler.PanicResponse(
-						p,
-						"during handle HTTP request got unexpected panic",
-					)
-				}
-			}()
-			next.ServeHTTP(w, r)
-		})
-	}
-}
 func Trace() MiddleWear {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -82,9 +63,27 @@ func Trace() MiddleWear {
 
 			log.Debug(
 				"<<< done HTTP request",
-				zap.Int("status code", rw.GetStatusCodeOrPanic()),
+				zap.Int("status code", rw.GetStatusCode()),
 				zap.Duration("latency", time.Since(before)),
 			)
+		})
+	}
+}
+func Panic() MiddleWear {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			log := core_logger.FromContext(ctx)
+			responseHandler := core_http_response.NewHTTPResponseHandler(log, w)
+			defer func() {
+				if p := recover(); p != nil {
+					responseHandler.PanicResponse(
+						p,
+						"during handle HTTP request got unexpected panic",
+					)
+				}
+			}()
+			next.ServeHTTP(w, r)
 		})
 	}
 }
