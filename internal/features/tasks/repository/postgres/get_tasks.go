@@ -13,7 +13,7 @@ func (r *TasksRepository) GetTasks(
 	limit *int,
 	offset *int,
 ) ([]domain.Task, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -37,13 +37,13 @@ func (r *TasksRepository) GetTasks(
 		query,
 		args...,
 	)
-	if err !=nil{
+	if err != nil {
 		return nil, fmt.Errorf("select tasks: %w", err)
 	}
 	defer rows.Close()
 	var taskModels []TaskModel
 
-	for rows.Next(){
+	for rows.Next() {
 		var taskModel TaskModel
 		err := rows.Scan(
 			&taskModel.ID,
@@ -55,12 +55,12 @@ func (r *TasksRepository) GetTasks(
 			&taskModel.CompletedAt,
 			&taskModel.AuthorUserID,
 		)
-		if err !=nil{
+		if err != nil {
 			return nil, fmt.Errorf("scan tasks: %w", err)
 		}
 		taskModels = append(taskModels, taskModel)
 	}
-	if err := rows.Err(); err !=nil{
+	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("next rows: %w", err)
 	}
 	taskDomains := taskDomainsFromModels(taskModels)

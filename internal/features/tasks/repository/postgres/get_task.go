@@ -14,7 +14,7 @@ func (r *TasksRepository) GetTask(
 	ctx context.Context,
 	id int,
 ) (domain.Task, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -37,14 +37,14 @@ func (r *TasksRepository) GetTask(
 		&taskModel.CompletedAt,
 		&taskModel.AuthorUserID,
 	)
-	if err !=nil{
-		if errors.Is(err, core_postgres_pool.ErrNoRows){
-			return  domain.Task{}, fmt.Errorf("task with id=`%d`: %w",id, core_errors.ErrNotFound)
+	if err != nil {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
+			return domain.Task{}, fmt.Errorf("task with id=`%d`: %w", id, core_errors.ErrNotFound)
 		}
 		return domain.Task{}, fmt.Errorf("scan error: %w", err)
 
 	}
 	taskDomain := TaskDomainFromModel(taskModel)
-	
+
 	return taskDomain, nil
 }

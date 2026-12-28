@@ -7,8 +7,8 @@ import (
 	core_errors "github.com/VadimaChernov/golang-todoapp/internal/core/errors"
 )
 
-func(r *UsersRepository)DeleteUser(ctx context.Context, id int)error{
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+func (r *UsersRepository) DeleteUser(ctx context.Context, id int) error {
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -16,10 +16,10 @@ func(r *UsersRepository)DeleteUser(ctx context.Context, id int)error{
 	WHERE id=$1;
 	`
 	cmTag, err := r.pool.Exec(ctx, query, id)
-	if err !=nil{
-		return  fmt.Errorf("exec query: %w", err)
+	if err != nil {
+		return fmt.Errorf("exec query: %w", err)
 	}
-	if cmTag.RowsAffected() == 0{
+	if cmTag.RowsAffected() == 0 {
 		return fmt.Errorf("user with id=`%d` : %w", id, core_errors.ErrNotFound)
 
 	}

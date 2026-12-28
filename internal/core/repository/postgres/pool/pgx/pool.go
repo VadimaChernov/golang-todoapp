@@ -69,6 +69,6 @@ func (p *Pool) Exec(ctx context.Context,
 	return pgxCommandTag{tag}, nil
 }
 
-func (p *Pool) OptTiomeout() time.Duration {
+func (p *Pool) OptTimeout() time.Duration {
 	return p.opTimeout
 }

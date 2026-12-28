@@ -15,14 +15,14 @@ import (
 	core_http_middlewear "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/server"
 	tasks_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/repository/postgres"
-	tasks_servise "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/servise"
+	tasks_service "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/servise"
 	tasks_transport_http "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/users/repository/postgres"
 	users_service "github.com/VadimaChernov/golang-todoapp/internal/features/users/service"
 	users_transport_http "github.com/VadimaChernov/golang-todoapp/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
-  
+
 func main() {
 	cfg := core_config.NewConfigMust()
 	time.Local = cfg.TimeZone
@@ -60,7 +60,7 @@ func main() {
 
 	logger.Debug("initializing feature", zap.String("feature", "tasks"))
 	tasksRepository := tasks_postgres_repository.NewTasksRepository(pool)
-	tasksService := tasks_servise.NewTasksService(tasksRepository)
+	tasksService := tasks_service.NewTasksService(tasksRepository)
 	tasksTransportHTTP := tasks_transport_http.NewTransportHTTPHandler(tasksService)
 
 	logger.Debug(" initializing HTTP server")

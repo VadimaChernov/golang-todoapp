@@ -10,7 +10,7 @@ type Pool interface {
 	QueryRow(ctx context.Context, sql string, args ...any) Row
 	Exec(ctx context.Context, sql string, arguments ...any) (CommandTag, error)
 	Close()
-	OptTiomeout() time.Duration
+	OptTimeout() time.Duration
 }
 type Rows interface {
 	Close()

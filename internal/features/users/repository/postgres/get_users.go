@@ -12,7 +12,7 @@ func (r *UsersRepository) GetUsers(
 	limit *int,
 	offset *int,
 ) ([]domain.User, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -28,13 +28,13 @@ func (r *UsersRepository) GetUsers(
 		limit,
 		offset,
 	)
-	if err !=nil{
-		return  nil, fmt.Errorf("select users: %w", err)
+	if err != nil {
+		return nil, fmt.Errorf("select users: %w", err)
 	}
 	defer rows.Close()
 
 	var userModels []UserModel
-	for rows.Next(){
+	for rows.Next() {
 		var userModel UserModel
 		err := rows.Scan(
 			&userModel.ID,
@@ -42,14 +42,14 @@ func (r *UsersRepository) GetUsers(
 			&userModel.FullName,
 			&userModel.PhoneNumber,
 		)
-		if err !=nil{
-			return  nil, fmt.Errorf("scan users: %w", err)
+		if err != nil {
+			return nil, fmt.Errorf("scan users: %w", err)
 		}
 		userModels = append(userModels, userModel)
-   }
-   if err := rows.Err(); err !=nil{
-	return nil, fmt.Errorf("next rows: %w", err)
-   }
-   userDomeins := userDomainsFromModels(userModels)
-   return userDomeins, nil
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("next rows: %w", err)
+	}
+	userDomeins := userDomainsFromModels(userModels)
+	return userDomeins, nil
 }

@@ -15,7 +15,7 @@ func (r *TasksRepository) PatchTask(
 	id int,
 	task domain.Task,
 ) (domain.Task, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -48,7 +48,6 @@ func (r *TasksRepository) PatchTask(
 		task.CompletedAt,
 		id,
 		task.Version,
-		
 	)
 	var taskModel TaskModel
 
@@ -62,8 +61,8 @@ func (r *TasksRepository) PatchTask(
 		&taskModel.CompletedAt,
 		&taskModel.AuthorUserID,
 	)
-	if err !=nil{
-		if errors.Is(err, core_postgres_pool.ErrNoRows){
+	if err != nil {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.Task{}, fmt.Errorf(
 				"task with id=`%d` concurrently acessed: %w",
 				id,

@@ -14,7 +14,7 @@ func (r *TasksRepository) CreateTask(
 	ctx context.Context,
 	task domain.Task,
 ) (domain.Task, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -44,8 +44,8 @@ func (r *TasksRepository) CreateTask(
 		&taskModel.CompletedAt,
 		&taskModel.AuthorUserID,
 	)
-	if err !=nil{
-		if errors.Is(err, core_postgres_pool.ErrViolatesForeignKey){
+	if err != nil {
+		if errors.Is(err, core_postgres_pool.ErrViolatesForeignKey) {
 			return domain.Task{}, fmt.Errorf(
 				"%v: user with id=`%d`: %w",
 				err,
