@@ -1,4 +1,4 @@
-package tasks_servise
+package tasks_service
 
 import (
 	"context"

@@ -1,7 +1,6 @@
 package tasks_transport_http
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/VadimaChernov/golang-todoapp/internal/core/domain"
@@ -18,38 +17,10 @@ type PatchTaskRequest struct {
 }
 
 func (r *PatchTaskRequest) Validate() error {
-	if r.Title.Set {
-		if r.Title.Value == nil {
-			return fmt.Errorf("`Title` can't be NULL")
-		}
-
-		titleLen := len([]rune(*r.Title.Value))
-		if titleLen < 1 || titleLen > 100 {
-			return fmt.Errorf("`Title` must be between 1 and 100 symbols")
-		}
-	}
-
-	if r.Description.Set {
-		if r.Description.Value != nil {
-			descriptionLen := len([]rune(*r.Description.Value))
-			if descriptionLen < 1 || descriptionLen > 100 {
-				return fmt.Errorf("`Description` must be between 1 and 100 symbols")
-			}
-		}
-	}
-
-	if r.Completed.Set {
-		if r.Completed.Value == nil {
-			return fmt.Errorf("`Completed` can't be NULL")
-		}
-	}
-
 	return nil
 }
 
-type PatchUserResponse TaskDTOResponse
-
-
+type PatchTaskResponse TaskDTOResponse
 
 func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -76,17 +47,17 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 	}
 	taskPatch := taskPatchFromRequest(request)
 	taskDomain, err := h.tasksService.PatchTask(ctx, taskID, taskPatch)
-	if err !=nil{
+	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
-			"failed to ptch task",
+			"failed to patch task",
 		)
 		return
 	}
-	response := PatchUserResponse(TaskDTOFromDomain(taskDomain))
+	response := PatchTaskResponse(TaskDTOFromDomain(taskDomain))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }
-func taskPatchFromRequest(request PatchTaskRequest)domain.TaskPatch{
+func taskPatchFromRequest(request PatchTaskRequest) domain.TaskPatch {
 	return domain.NewPatchTask(
 		request.Title.ToDomain(),
 		request.Description.ToDomain(),

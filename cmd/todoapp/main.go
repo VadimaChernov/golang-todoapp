@@ -15,7 +15,7 @@ import (
 	core_http_middlewear "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/VadimaChernov/golang-todoapp/internal/core/transport/http/server"
 	tasks_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/repository/postgres"
-	tasks_service "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/servise"
+	tasks_service "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/service"
 	tasks_transport_http "github.com/VadimaChernov/golang-todoapp/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/VadimaChernov/golang-todoapp/internal/features/users/repository/postgres"
 	users_service "github.com/VadimaChernov/golang-todoapp/internal/features/users/service"
