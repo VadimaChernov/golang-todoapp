@@ -15,7 +15,7 @@ func (r *UsersRepository) PatchUser(
 	id int,
 	user domain.User,
 ) (domain.User, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `

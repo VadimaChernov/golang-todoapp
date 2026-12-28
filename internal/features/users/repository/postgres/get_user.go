@@ -9,11 +9,12 @@ import (
 	core_errors "github.com/VadimaChernov/golang-todoapp/internal/core/errors"
 	core_postgres_pool "github.com/VadimaChernov/golang-todoapp/internal/core/repository/postgres/pool"
 )
+
 func (r *UsersRepository) GetUser(
 	ctx context.Context,
 	id int,
 ) (domain.User, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `

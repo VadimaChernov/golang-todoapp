@@ -8,7 +8,7 @@ import (
 )
 
 func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (domain.User, error) {
-	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTiomeout())
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OptTimeout())
 	defer cancel()
 
 	query := `
@@ -26,7 +26,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 		&userModel.FullName,
 		&userModel.PhoneNumber,
 	)
-	if err !=nil {
+	if err != nil {
 		return domain.User{}, fmt.Errorf("scan error: %w", err)
 	}
 	userDomain := domain.NewUser(
