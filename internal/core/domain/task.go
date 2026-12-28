@@ -129,7 +129,7 @@ func (p *TaskPatch) Validate() error {
 	}
 	if p.Completed.Set && p.Completed.Value == nil {
 		return fmt.Errorf(
-			"`Complited` can't be patched to NULL: %w",
+			"`Completed` can't be patched to NULL: %w",
 			core_errors.ErrInvalidArgument,
 		)
 	}
@@ -139,16 +139,18 @@ func (t *Task) ApplyPatch(patch TaskPatch) error {
 	if err := patch.Validate(); err != nil {
 		return fmt.Errorf("validate task patch: %w", err)
 	}
-	tmp := *&t
+
+	tmp := *t
 
 	if patch.Title.Set {
 		tmp.Title = *patch.Title.Value
 	}
+
 	if patch.Description.Set {
 		tmp.Description = patch.Description.Value
 	}
-	if patch.Completed.Set {
 
+	if patch.Completed.Set {
 		tmp.Completed = *patch.Completed.Value
 
 		if tmp.Completed {
@@ -157,11 +159,13 @@ func (t *Task) ApplyPatch(patch TaskPatch) error {
 		} else {
 			tmp.CompletedAt = nil
 		}
-
 	}
+
 	if err := tmp.Validate(); err != nil {
 		return fmt.Errorf("validate patched task: %w", err)
 	}
-	*t = *tmp
+
+	*t = tmp
+
 	return nil
 }

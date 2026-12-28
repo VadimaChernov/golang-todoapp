@@ -1,4 +1,4 @@
 $kind: http-request
-url: ""
+url: "127.0.0.1:5050/api/v1"
 method: GET
 order: 5000

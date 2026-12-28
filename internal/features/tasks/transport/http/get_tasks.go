@@ -16,15 +16,15 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, limit, offset, err := getUserIDLimitOfsetQueryParams(r)
+	authorUserID, limit, offset, err := getAuthorUserIDLimitOffsetQueryParams(r)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
-			"failed to get userID/limit/offset query params",
+			"failed to get authorUserID/limit/offset query params",
 		)
 		return
 	}
-	tasksDomains, err := h.tasksService.GetTasks(ctx, userID, limit, offset)
+	tasksDomains, err := h.tasksService.GetTasks(ctx, authorUserID, limit, offset)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -36,15 +36,15 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JSONResponse(response, http.StatusOK)
 
 }
-func getUserIDLimitOfsetQueryParams(r *http.Request) (*int, *int, *int, error) {
+func getAuthorUserIDLimitOffsetQueryParams(r *http.Request) (*int, *int, *int, error){
 	const (
-		userIDQueryParamKey = "user_id"
-		limitQueryParamKey  = "limit"
-		offsetQueryParamKey = "offset"
+		authorUserIDQueryParamKey = "author_user_id"
+		limitQueryParamKey        = "limit"
+		offsetQueryParamKey       = "offset"
 	)
-	userID, err := core_http_request.GetIntQueryParam(r, userIDQueryParamKey)
+	authorUserID, err := core_http_request.GetIntQueryParam(r, authorUserIDQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get `user_id` query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get `author_user_id` query param: %w", err)
 	}
 
 	limit, err := core_http_request.GetIntQueryParam(r, limitQueryParamKey)
@@ -57,5 +57,5 @@ func getUserIDLimitOfsetQueryParams(r *http.Request) (*int, *int, *int, error) {
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("get `offset` query param: %w", err)
 	}
-	return userID, limit, offset, nil
+	return authorUserID, limit, offset, nil
 }
