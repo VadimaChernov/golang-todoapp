@@ -16,6 +16,8 @@ type PatchTaskRequest struct {
 	Completed   core_http_types.Nullable[bool]   `json:"completed"`
 }
 
+// Validate performs no transport-level validation.
+// Patch business rules are validated in the domain layer.
 func (r *PatchTaskRequest) Validate() error {
 	return nil
 }
